@@ -209,6 +209,15 @@ class AdsBanner extends ActiveRecord
         parent::afterSave($insert, $changedAttributes);
     }
 
+    /**
+     * Сбрасываем кеш виджетов, иначе удалённый баннер (уже без файлов) ещё час показывается в местах размещения
+     */
+    public function afterDelete()
+    {
+        TagDependency::invalidate(Yii::$app->cache, [Module::CACHE_TAG_BANNERS]);
+        parent::afterDelete();
+    }
+
     /** Увеличиваем счетчик просмотров
      *  Ради 2х строчек кода не буду выносить этот функционал в отдельный класс, хотя может в будущем.
      * @return bool

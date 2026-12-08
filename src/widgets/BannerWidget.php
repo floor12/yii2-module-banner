@@ -63,7 +63,12 @@ class BannerWidget extends Widget
      */
     public function run(): string
     {
-        if (sizeof((array)$this->bannersActive) == 0)
+        // Баннер без основного файла показать нечем: такой мог остаться в кеше после удаления
+        $this->bannersActive = array_values(array_filter((array)$this->bannersActive, function (AdsBanner $banner) {
+            return $banner->file_desktop !== null;
+        }));
+
+        if (sizeof($this->bannersActive) == 0)
             return '';
 
         if ($this->place->slider == AdsPlace::SLIDER_ENABLED) {
